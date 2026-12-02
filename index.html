@@ -429,6 +429,48 @@
       transition: 0.18s ease;
     }
     .delete-btn:hover { background: var(--expense); color: #fff; }
+    .delete-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    /* Fast delete / refresh loader */
+    .app-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(16, 49, 41, .22);
+      backdrop-filter: blur(2px);
+    }
+    .app-loader.show { display: flex; }
+    .loader-card {
+      min-width: 230px;
+      max-width: 90vw;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 17px 20px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 12px 35px rgba(16,49,41,.18);
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .loader-spinner {
+      width: 25px;
+      height: 25px;
+      flex: 0 0 25px;
+      border: 3px solid #dce9e3;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: loaderSpin .7s linear infinite;
+    }
+    @keyframes loaderSpin { to { transform: rotate(360deg); } }
+    body.is-loading { overflow: hidden; }
+
     .empty-row {
       text-align: center;
       padding: 34px 15px !important;
@@ -498,6 +540,14 @@
   </style>
 </head>
 <body>
+
+  <!-- GLOBAL LOADING OVERLAY -->
+  <div id="appLoader" class="app-loader" role="status" aria-live="polite" aria-hidden="true">
+    <div class="loader-card">
+      <span class="loader-spinner" aria-hidden="true"></span>
+      <span id="loaderText">ডাটা প্রসেস হচ্ছে...</span>
+    </div>
+  </div>
 
   <!-- HEADER (unchanged) -->
   <header class="top-header">
@@ -746,21 +796,26 @@
   });
 
   /* =========================================================
-     LOAD DATA (unchanged)
+     LOAD DATA - supports silent background refresh
   ========================================================= */
-  async function loadData() {
+  async function loadData(options = {}) {
+    const silent = options.silent === true;
     try {
-      const response = await fetch(GOOGLE_SCRIPT_URL + "?action=getAll");
+      const response = await fetch(GOOGLE_SCRIPT_URL + "?action=getAll", {
+        method: "GET",
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("ডাটা লোড করা যায়নি (HTTP " + response.status + ")");
       const result = await response.json();
-      if (!result.success) {
-        throw new Error(result.message || "Data load failed");
-      }
+      if (!result.success) throw new Error(result.message || "Data load failed");
       entries = Array.isArray(result.data) ? result.data : [];
       renderToday();
       renderReport();
+      return true;
     } catch (error) {
       console.error("Load Error:", error);
-      showMessage("ডাটা লোড করতে সমস্যা হয়েছে। Google Sheet/API চেক করুন।", "error");
+      if (!silent) showMessage("ডাটা লোড করতে সমস্যা হয়েছে। Google Sheet/API চেক করুন।", "error");
+      return false;
     }
   }
 
@@ -821,28 +876,73 @@
   }
 
   /* =========================================================
-     DELETE ENTRY (unchanged)
+     DELETE ENTRY - instant UI + server delete + refresh
   ========================================================= */
+  let deleteInProgress = false;
+
   async function deleteEntry(id) {
-    if (!id) return;
+    if (!id || deleteInProgress) return;
     const confirmed = confirm("আপনি কি এই হিসাবটি মুছে ফেলতে চান?");
     if (!confirmed) return;
+
+    const targetId = String(id);
+    const previousEntries = entries.slice();
+    const beforeCount = entries.length;
+    const matchingEntry = entries.find(item => String(item.Id ?? item.id ?? "") === targetId);
+    if (!matchingEntry) {
+      showMessage("হিসাবটি পাওয়া যায়নি। ডাটা রিফ্রেশ করুন।", "error");
+      return;
+    }
+
+    deleteInProgress = true;
+    setLoader(true, "হিসাব মুছে ফেলা হচ্ছে...");
+    showMessage("হিসাব মুছে ফেলা হচ্ছে...", "success");
+
+    // Optimistic update: remove immediately and update totals/tables.
+    entries = entries.filter(item => String(item.Id ?? item.id ?? "") !== targetId);
+    renderToday();
+    renderReport();
+
     try {
       const response = await fetch(GOOGLE_SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "delete", id: id })
+        body: JSON.stringify({ action: "delete", id: targetId })
       });
+      if (!response.ok) throw new Error("Delete request failed (HTTP " + response.status + ")");
       const result = await response.json();
-      if (!result.success) {
-        throw new Error(result.message || "Delete failed");
+      if (!result.success) throw new Error(result.message || "Delete failed");
+
+      // Server confirmed: get the latest Google Sheet data.
+      setLoader(true, "ডাটা রিফ্রেশ হচ্ছে...");
+      const refreshed = await loadData({ silent: true });
+      if (refreshed) {
+        showMessage("হিসাব সফলভাবে মুছে ফেলা হয়েছে এবং ডাটা রিফ্রেশ হয়েছে।", "success");
+      } else {
+        // Delete succeeded on server; keep the optimistic local result.
+        showMessage("হিসাব মুছে গেছে, তবে ডাটা রিফ্রেশ হয়নি। পেজ Refresh করে আবার চেষ্টা করুন।", "error");
       }
-      showMessage("হিসাব সফলভাবে মুছে ফেলা হয়েছে।", "success");
-      await loadData();
     } catch (error) {
       console.error("Delete Error:", error);
+      // Roll back only when the server delete failed.
+      entries = previousEntries;
+      renderToday();
+      renderReport();
       showMessage(error.message || "হিসাব মুছতে সমস্যা হয়েছে।", "error");
+    } finally {
+      setLoader(false);
+      deleteInProgress = false;
     }
+  }
+
+  function setLoader(show, message = "ডাটা প্রসেস হচ্ছে...") {
+    const loader = document.getElementById("appLoader");
+    const loaderText = document.getElementById("loaderText");
+    if (!loader) return;
+    loaderText.textContent = message;
+    loader.classList.toggle("show", Boolean(show));
+    loader.setAttribute("aria-hidden", show ? "false" : "true");
+    document.body.classList.toggle("is-loading", Boolean(show));
   }
 
   /* =========================================================

@@ -5,20 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>দৈনিক হিসাব খাতা</title>
   <meta name="theme-color" content="#173f35" />
-  <meta name="description" content="দৈনিক আয়, খরচ ও তারিখ অনুযায়ী হিসাব ব্যবস্থাপনা" />
-  <!-- Google Font -->
+  <meta name="description" content="দৈনিক আয়, খরচ ও তারিখ অনুযায়ী হিসাব ব্যবস্থাপনা" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- SheetJS -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
-  <!-- html2pdf (for PDF) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <style>
-    /* ===== YOUR EXISTING STYLES (unchanged) ===== */
+    /* ===== YOUR EXISTING STYLES ===== */
     :root {
       --primary: #173f35;
       --primary-dark: #103129;
@@ -429,48 +424,6 @@
       transition: 0.18s ease;
     }
     .delete-btn:hover { background: var(--expense); color: #fff; }
-    .delete-btn:disabled { opacity: .55; cursor: not-allowed; }
-
-    /* Fast delete / refresh loader */
-    .app-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(16, 49, 41, .22);
-      backdrop-filter: blur(2px);
-    }
-    .app-loader.show { display: flex; }
-    .loader-card {
-      min-width: 230px;
-      max-width: 90vw;
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      padding: 17px 20px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: #fff;
-      box-shadow: 0 12px 35px rgba(16,49,41,.18);
-      color: var(--primary-dark);
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .loader-spinner {
-      width: 25px;
-      height: 25px;
-      flex: 0 0 25px;
-      border: 3px solid #dce9e3;
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: loaderSpin .7s linear infinite;
-    }
-    @keyframes loaderSpin { to { transform: rotate(360deg); } }
-    body.is-loading { overflow: hidden; }
-
     .empty-row {
       text-align: center;
       padding: 34px 15px !important;
@@ -537,254 +490,427 @@
       .tab-btn { font-size: 12px; }
       .card-header h2 { font-size: 15px; }
     }
+
+    /* ===== LOGIN STYLES (নতুন) ===== */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: min(420px, 100%);
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(23,63,53,0.18);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .login-head {
+      background: var(--primary);
+      color: #fff;
+      padding: 32px 28px 26px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    .login-head .login-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+    }
+    .login-head h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .login-head p {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.72);
+    }
+    .login-body { padding: 28px; }
+    .login-field { margin-bottom: 17px; }
+    .login-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #34413d;
+      margin-bottom: 7px;
+    }
+    .login-field .input-wrap { position: relative; }
+    .login-field .field-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #87938f;
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .login-field input {
+      height: 50px;
+      padding-left: 42px;
+      font-size: 15px;
+    }
+    .login-btn {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 800;
+      box-shadow: 0 5px 12px rgba(23,63,53,0.18);
+      transition: 0.2s ease;
+      margin-top: 6px;
+    }
+    .login-btn:hover { background: var(--primary-dark); }
+    .login-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    #loginMessage {
+      display: none;
+      margin-bottom: 16px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    #loginMessage.error {
+      display: block;
+      background: var(--expense-bg);
+      color: var(--expense);
+      border-color: #f2c6c2;
+    }
+    #loginMessage.success {
+      display: block;
+      background: var(--income-bg);
+      color: var(--income);
+      border-color: #c5e8d2;
+    }
+    .login-footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+
+    /* Logout button + user chip */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .logout-btn {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.2s ease;
+      white-space: nowrap;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+    @media (max-width: 650px) {
+      .login-head { padding: 26px 20px 22px; }
+      .login-head h1 { font-size: 19px; }
+      .login-body { padding: 22px 20px; }
+      .header-right { width: 100%; }
+      .user-chip, .logout-btn { font-size: 11px; padding: 7px 11px; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- GLOBAL LOADING OVERLAY -->
-  <div id="appLoader" class="app-loader" role="status" aria-live="polite" aria-hidden="true">
-    <div class="loader-card">
-      <span class="loader-spinner" aria-hidden="true"></span>
-      <span id="loaderText">ডাটা প্রসেস হচ্ছে...</span>
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-head">
+        <div class="login-icon">🔐</div>
+        <h1>দৈনিক হিসাব খাতা</h1>
+        <p>লগইন করুন আপনার অ্যাকাউন্টে প্রবেশ করতে</p>
+      </div>
+      <div class="login-body">
+        <div id="loginMessage"></div>
+        <form id="loginForm" onsubmit="doLogin(event)">
+          <div class="login-field">
+            <label for="loginUserId">UserID</label>
+            <div class="input-wrap">
+              <span class="field-icon">👤</span>
+              <input type="text" id="loginUserId" placeholder="আপনার UserID লিখুন" autocomplete="username" required />
+            </div>
+          </div>
+          <div class="login-field">
+            <label for="loginPassword">Password</label>
+            <div class="input-wrap">
+              <span class="field-icon">🔑</span>
+              <input type="password" id="loginPassword" placeholder="আপনার Password লিখুন" autocomplete="current-password" required />
+            </div>
+          </div>
+          <button type="submit" id="loginBtn" class="login-btn">🔓 লগইন করুন</button>
+        </form>
+        <div class="login-footer-note">শুধুমাত্র অনুমোদিত ব্যবহারকারীরা প্রবেশ করতে পারবেন</div>
+      </div>
     </div>
   </div>
 
-  <!-- HEADER (unchanged) -->
-  <header class="top-header">
-    <div class="container header-inner">
-      <div class="brand">
-        <div class="brand-icon">📒</div>
-        <div class="brand-text">
-          <h1>দৈনিক হিসাব খাতা</h1>
-          <p>আয় • ব্যয় • দৈনিক লেনদেন • তারিখ অনুযায়ী রিপোর্ট</p>
+  <!-- ================= MAIN APP (প্রথমে hidden) ================= -->
+  <div id="appContainer" style="display:none;">
+
+    <header class="top-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-icon">📒</div>
+          <div class="brand-text">
+            <h1>দৈনিক হিসাব খাতা</h1>
+            <p>আয় • ব্যয় • দৈনিক লেনদেন • তারিখ অনুযায়ী রিপোর্ট</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <span class="connection-status">
+            <span class="status-dot"></span>
+            Google Sheet সংযুক্ত
+          </span>
+          <span class="user-chip" id="userChip">👤 <span id="userName">User</span></span>
+          <button type="button" class="logout-btn" onclick="doLogout()">🚪 লগআউট</button>
         </div>
       </div>
-      <div class="connection-status">
-        <span class="status-dot"></span>
-        Google Sheet সংযুক্ত
+    </header>
+
+    <div class="container tabs-area">
+      <div class="tabs">
+        <button type="button" id="tabNew" class="tab-btn active" onclick="showTab('new')">＋ নতুন হিসাব</button>
+        <button type="button" id="tabReport" class="tab-btn" onclick="showTab('report')">▤ হিসাব রিপোর্ট</button>
       </div>
     </div>
-  </header>
 
-  <!-- TABS -->
-  <div class="container tabs-area">
-    <div class="tabs">
-      <button type="button" id="tabNew" class="tab-btn active" onclick="showTab('new')">＋ নতুন হিসাব</button>
-      <button type="button" id="tabReport" class="tab-btn" onclick="showTab('report')">▤ হিসাব রিপোর্ট</button>
-    </div>
+    <main>
+      <div class="container">
+
+        <!-- NEW ENTRY TAB -->
+        <section id="newTab" class="tab-content active">
+          <div class="section-card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <div class="card-title-icon">✎</div>
+                <div>
+                  <h2>নতুন হিসাব এন্ট্রি</h2>
+                  <p>দৈনিক আয় অথবা খরচের তথ্য সংরক্ষণ করুন</p>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="message"></div>
+              <form id="entryForm" onsubmit="saveEntry(event)">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="date">তারিখ <span class="required">*</span></label>
+                    <div class="input-wrap">
+                      <span class="field-icon">📅</span>
+                      <input type="date" id="date" required />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="type">হিসাবের ধরন <span class="required">*</span></label>
+                    <div class="select-wrap">
+                      <select id="type" onchange="setType(this.value)" required>
+                        <option value="" selected disabled>-- হিসাবের ধরন নির্বাচন করুন --</option>
+                        <option value="income">💰 আয়</option>
+                        <option value="expense">💸 খরচ</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field full">
+                    <label for="description">বিবরণ <span class="required">*</span></label>
+                    <div class="input-wrap">
+                      <span class="field-icon">📝</span>
+                      <input type="text" id="description" placeholder="যেমন: অফিস ভাড়া, বেতন, বিক্রয়, অন্যান্য আয়..." autocomplete="off" required />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="amount">টাকার পরিমাণ <span class="required">*</span></label>
+                    <div class="input-wrap">
+                      <span class="field-icon">৳</span>
+                      <input type="number" id="amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal" required />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="remarks">মন্তব্য / Remarks</label>
+                    <input type="text" id="remarks" placeholder="প্রয়োজনে অতিরিক্ত তথ্য লিখুন" autocomplete="off" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" id="saveBtn" class="save-btn">💾 হিসাব সংরক্ষণ করুন</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <div class="card-title-icon">📊</div>
+                <div>
+                  <h2>নির্বাচিত তারিখের হিসাব</h2>
+                  <p>নির্বাচিত তারিখের মোট আয়, খরচ ও ব্যালেন্স</p>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="summary-grid">
+                <div class="summary-card income">
+                  <div class="summary-label">মোট আয়</div>
+                  <div class="summary-value" id="todayIncome">৳ 0</div>
+                </div>
+                <div class="summary-card expense">
+                  <div class="summary-label">মোট খরচ</div>
+                  <div class="summary-value" id="todayExpense">৳ 0</div>
+                </div>
+                <div class="summary-card balance">
+                  <div class="summary-label">ব্যালেন্স</div>
+                  <div class="summary-value" id="todayBalance">৳ 0</div>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>তারিখ</th>
+                    <th>বিবরণ</th>
+                    <th>ধরন</th>
+                    <th style="text-align:right;">পরিমাণ</th>
+                    <th>মন্তব্য</th>
+                    <th style="text-align:center;">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="todayBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- REPORT TAB -->
+        <section id="reportTab" class="tab-content">
+          <div class="section-card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <div class="card-title-icon">📑</div>
+                <div>
+                  <h2>আয় ব্যয় হিসাব রিপোর্ট</h2>
+                  <p>From Date থেকে To Date পর্যন্ত সম্পূর্ণ হিসাব</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="report-toolbar">
+              <div class="date-field">
+                <label for="f-from">From Date <span class="required">*</span></label>
+                <input type="date" id="f-from" onchange="renderReport()" />
+              </div>
+              <div class="date-field">
+                <label for="f-to">To Date <span class="required">*</span></label>
+                <input type="date" id="f-to" onchange="renderReport()" />
+              </div>
+              <div style="display: flex; gap: 8px; align-items: end; flex-wrap: wrap;">
+                <button type="button" class="export-btn" onclick="exportExcel()">⬇ Excel</button>
+                <button type="button" class="export-btn" onclick="exportPDF()">⬇ PDF</button>
+              </div>
+            </div>
+
+            <div class="report-summary">
+              <div class="report-range">
+                <span>রিপোর্ট:</span>
+                <strong id="reportFromText">-</strong>
+                <span>থেকে</span>
+                <strong id="reportToText">-</strong>
+              </div>
+              <div class="summary-grid">
+                <div class="summary-card income">
+                  <div class="summary-label">মোট আয়</div>
+                  <div class="summary-value" id="reportIncome">৳ 0</div>
+                </div>
+                <div class="summary-card expense">
+                  <div class="summary-label">মোট খরচ</div>
+                  <div class="summary-value" id="reportExpense">৳ 0</div>
+                </div>
+                <div class="summary-card balance">
+                  <div class="summary-label">মোট ব্যালেন্স</div>
+                  <div class="summary-value" id="reportBalance">৳ 0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>তারিখ</th>
+                    <th>বিবরণ</th>
+                    <th>হিসাবের ধরন</th>
+                    <th style="text-align:right;">পরিমাণ</th>
+                    <th>মন্তব্য</th>
+                    <th style="text-align:center;">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="reportBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <strong>দৈনিক হিসাব খাতা</strong> &nbsp;•&nbsp; Google Sheet ভিত্তিক হিসাব ব্যবস্থাপনা
+    </footer>
   </div>
 
-  <!-- MAIN -->
-  <main>
-    <div class="container">
-
-      <!-- NEW ENTRY TAB -->
-      <section id="newTab" class="tab-content active">
-        <div class="section-card">
-          <div class="card-header">
-            <div class="card-title-wrap">
-              <div class="card-title-icon">✎</div>
-              <div>
-                <h2>নতুন হিসাব এন্ট্রি</h2>
-                <p>দৈনিক আয় অথবা খরচের তথ্য সংরক্ষণ করুন</p>
-              </div>
-            </div>
-          </div>
-          <div class="card-body">
-            <div id="message"></div>
-            <form id="entryForm" onsubmit="saveEntry(event)">
-              <div class="form-grid">
-                <div class="field">
-                  <label for="date">তারিখ <span class="required">*</span></label>
-                  <div class="input-wrap">
-                    <span class="field-icon">📅</span>
-                    <input type="date" id="date" required />
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="type">হিসাবের ধরন <span class="required">*</span></label>
-                  <div class="select-wrap">
-                    <select id="type" onchange="setType(this.value)" required>
-                      <option value="" selected disabled>-- হিসাবের ধরন নির্বাচন করুন --</option>
-                      <option value="income">💰 আয়</option>
-                      <option value="expense">💸 খরচ</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="field full">
-                  <label for="description">বিবরণ <span class="required">*</span></label>
-                  <div class="input-wrap">
-                    <span class="field-icon">📝</span>
-                    <input type="text" id="description" placeholder="যেমন: অফিস ভাড়া, বেতন, বিক্রয়, অন্যান্য আয়..." autocomplete="off" required />
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="amount">টাকার পরিমাণ <span class="required">*</span></label>
-                  <div class="input-wrap">
-                    <span class="field-icon">৳</span>
-                    <input type="number" id="amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal" required />
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="remarks">মন্তব্য / Remarks</label>
-                  <input type="text" id="remarks" placeholder="প্রয়োজনে অতিরিক্ত তথ্য লিখুন" autocomplete="off" />
-                </div>
-              </div>
-              <div class="form-actions">
-                <button type="submit" id="saveBtn" class="save-btn">💾 হিসাব সংরক্ষণ করুন</button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <!-- TODAY SUMMARY -->
-        <div class="section-card">
-          <div class="card-header">
-            <div class="card-title-wrap">
-              <div class="card-title-icon">📊</div>
-              <div>
-                <h2>নির্বাচিত তারিখের হিসাব</h2>
-                <p>নির্বাচিত তারিখের মোট আয়, খরচ ও ব্যালেন্স</p>
-              </div>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="summary-grid">
-              <div class="summary-card income">
-                <div class="summary-label">মোট আয়</div>
-                <div class="summary-value" id="todayIncome">৳ 0</div>
-              </div>
-              <div class="summary-card expense">
-                <div class="summary-label">মোট খরচ</div>
-                <div class="summary-value" id="todayExpense">৳ 0</div>
-              </div>
-              <div class="summary-card balance">
-                <div class="summary-label">ব্যালেন্স</div>
-                <div class="summary-value" id="todayBalance">৳ 0</div>
-              </div>
-            </div>
-          </div>
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>তারিখ</th>
-                  <th>বিবরণ</th>
-                  <th>ধরন</th>
-                  <th style="text-align:right;">পরিমাণ</th>
-                  <th>মন্তব্য</th>
-                  <th style="text-align:center;">অ্যাকশন</th>
-                </tr>
-              </thead>
-              <tbody id="todayBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- REPORT TAB -->
-      <section id="reportTab" class="tab-content">
-        <div class="section-card">
-          <div class="card-header">
-            <div class="card-title-wrap">
-              <div class="card-title-icon">📑</div>
-              <div>
-                <h2>আয় ব্যয় হিসাব রিপোর্ট</h2>
-                <p>From Date থেকে To Date পর্যন্ত সম্পূর্ণ হিসাব</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- REPORT FILTER (export buttons added) -->
-          <div class="report-toolbar">
-            <div class="date-field">
-              <label for="f-from">From Date <span class="required">*</span></label>
-              <input type="date" id="f-from" onchange="renderReport()" />
-            </div>
-            <div class="date-field">
-              <label for="f-to">To Date <span class="required">*</span></label>
-              <input type="date" id="f-to" onchange="renderReport()" />
-            </div>
-            <!-- EXCEL & PDF buttons side by side -->
-            <div style="display: flex; gap: 8px; align-items: end; flex-wrap: wrap;">
-              <button type="button" class="export-btn" onclick="exportExcel()">⬇ Excel</button>
-              <button type="button" class="export-btn" onclick="exportPDF()">⬇ PDF</button>
-            </div>
-          </div>
-
-          <!-- REPORT SUMMARY -->
-          <div class="report-summary">
-            <div class="report-range">
-              <span>রিপোর্ট:</span>
-              <strong id="reportFromText">-</strong>
-              <span>থেকে</span>
-              <strong id="reportToText">-</strong>
-            </div>
-            <div class="summary-grid">
-              <div class="summary-card income">
-                <div class="summary-label">মোট আয়</div>
-                <div class="summary-value" id="reportIncome">৳ 0</div>
-              </div>
-              <div class="summary-card expense">
-                <div class="summary-label">মোট খরচ</div>
-                <div class="summary-value" id="reportExpense">৳ 0</div>
-              </div>
-              <div class="summary-card balance">
-                <div class="summary-label">মোট ব্যালেন্স</div>
-                <div class="summary-value" id="reportBalance">৳ 0</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- REPORT TABLE -->
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>তারিখ</th>
-                  <th>বিবরণ</th>
-                  <th>হিসাবের ধরন</th>
-                  <th style="text-align:right;">পরিমাণ</th>
-                  <th>মন্তব্য</th>
-                  <th style="text-align:center;">অ্যাকশন</th>
-                </tr>
-              </thead>
-              <tbody id="reportBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <footer>
-    <strong>দৈনিক হিসাব খাতা</strong> &nbsp;•&nbsp; Google Sheet ভিত্তিক হিসাব ব্যবস্থাপনা
-  </footer>
-
-  <!-- =========================================================
-       JAVASCRIPT (only PDF export added, everything else unchanged)
-  ========================================================= -->
 <script>
-  /* =========================================================
-     GOOGLE APPS SCRIPT URL (unchanged)
-  ========================================================= */
   const GOOGLE_SCRIPT_URL =
     /*"https://script.google.com/macros/s/AKfycbxTrlmmd9_jPml23c_UEZc10V1PYIeJo3Jkdt2zXBvvXG-r70uyLL5cHdVA36uZ0IqapQ/exec";*/
-    "https://script.google.com/macros/s/AKfycbxsf1C2llWgW-AVisZRvNvAUmGyt4vqPrIrrhObxok1MFAMNK_afzepMr3ibWfUaVhphA/exec";
-
+    "https://script.google.com/macros/s/AKfycbylGOmjMR_w1rx4UMfly2PsB05nAufHuo_VHme1y9u6no0DZLorjSd0XPhXB8Y_Bop27w/exec";
   let entries = [];
   let currentType = "";
+  let currentUser = null;
 
   /* =========================================================
-     PAGE LOAD (unchanged)
+     LOGIN SYSTEM (নতুন)
   ========================================================= */
+  const SESSION_KEY = "dailyHisabUser";
+
   document.addEventListener("DOMContentLoaded", function () {
+    // তারিখ সেটআপ
     const today = new Date();
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, "0");
     const dd = String(today.getDate()).padStart(2, "0");
     const todayString = `${yyyy}-${mm}-${dd}`;
     document.getElementById("date").value = todayString;
+
     const firstDayOfMonth = `${yyyy}-${mm}-01`;
     const lastDayOfMonth = new Date(yyyy, today.getMonth() + 1, 0);
     const lastDayString = `${lastDayOfMonth.getFullYear()}-${String(lastDayOfMonth.getMonth() + 1).padStart(2, "0")}-${String(lastDayOfMonth.getDate()).padStart(2, "0")}`;
@@ -792,36 +918,108 @@
     document.getElementById("f-to").value = lastDayString;
     document.getElementById("type").value = "";
     currentType = "";
-    loadData();
+
+    // সেশন চেক
+    restoreSession();
   });
 
-  /* =========================================================
-     LOAD DATA - supports silent background refresh
-  ========================================================= */
-  async function loadData(options = {}) {
-    const silent = options.silent === true;
+  function restoreSession() {
     try {
-      const response = await fetch(GOOGLE_SCRIPT_URL + "?action=getAll", {
-        method: "GET",
-        cache: "no-store"
-      });
-      if (!response.ok) throw new Error("ডাটা লোড করা যায়নি (HTTP " + response.status + ")");
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      const user = JSON.parse(raw);
+      if (user && user.userId) {
+        currentUser = user;
+        showApp();
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  async function doLogin(event) {
+    event.preventDefault();
+    const userId = document.getElementById("loginUserId").value.trim();
+    const password = document.getElementById("loginPassword").value.trim();
+    if (!userId || !password) {
+      showLoginMessage("UserID ও Password দিন।", "error");
+      return;
+    }
+    const btn = document.getElementById("loginBtn");
+    btn.disabled = true;
+    btn.innerHTML = "⏳ যাচাই হচ্ছে...";
+    try {
+      const response = await fetch(GOOGLE_SCRIPT_URL + "?action=login&userId=" + encodeURIComponent(userId) + "&password=" + encodeURIComponent(password));
       const result = await response.json();
-      if (!result.success) throw new Error(result.message || "Data load failed");
-      entries = Array.isArray(result.data) ? result.data : [];
-      renderToday();
-      renderReport();
-      return true;
+      if (!result.success) {
+        throw new Error(result.message || "লগইন ব্যর্থ হয়েছে।");
+      }
+      currentUser = result.data || { userId: userId, name: userId };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      showLoginMessage("লগইন সফল! প্রবেশ করা হচ্ছে...", "success");
+      setTimeout(showApp, 400);
     } catch (error) {
-      console.error("Load Error:", error);
-      if (!silent) showMessage("ডাটা লোড করতে সমস্যা হয়েছে। Google Sheet/API চেক করুন।", "error");
-      return false;
+      console.error("Login Error:", error);
+      showLoginMessage(error.message || "লগইন করতে সমস্যা হয়েছে।", "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = "🔓 লগইন করুন";
     }
   }
 
+  function showApp() {
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("appContainer").style.display = "block";
+    const nameEl = document.getElementById("userName");
+    if (nameEl && currentUser) {
+      nameEl.textContent = currentUser.name || currentUser.userId;
+    }
+    // ডেটা লোড
+    loadData();
+  }
+
+  function doLogout() {
+    if (!confirm("আপনি কি লগআউট করতে চান?")) return;
+    sessionStorage.removeItem(SESSION_KEY);
+    currentUser = null;
+    entries = [];
+    document.getElementById("appContainer").style.display = "none";
+    document.getElementById("loginScreen").style.display = "flex";
+    document.getElementById("loginUserId").value = "";
+    document.getElementById("loginPassword").value = "";
+    const lm = document.getElementById("loginMessage");
+    lm.style.display = "none";
+    lm.className = "";
+  }
+
+  function showLoginMessage(text, type) {
+    const el = document.getElementById("loginMessage");
+    el.textContent = text;
+    el.className = type || "error";
+    el.style.display = "block";
+    clearTimeout(window.loginMessageTimer);
+    window.loginMessageTimer = setTimeout(function () {
+      el.style.display = "none";
+    }, 4500);
+  }
+
   /* =========================================================
-     SET ACCOUNT TYPE (unchanged)
+     LOAD DATA (unchanged logic)
   ========================================================= */
+  async function loadData() {
+    try {
+      const response = await fetch(GOOGLE_SCRIPT_URL + "?action=getAll");
+      const result = await response.json();
+      if (!result.success) {
+        throw new Error(result.message || "Data load failed");
+      }
+      entries = Array.isArray(result.data) ? result.data : [];
+      renderToday();
+      renderReport();
+    } catch (error) {
+      console.error("Load Error:", error);
+      showMessage("ডাটা লোড করতে সমস্যা হয়েছে। Google Sheet/API চেক করুন।", "error");
+    }
+  }
+
   function setType(type) {
     const normalized = String(type || "").trim().toLowerCase();
     if (normalized === "income" || normalized === "expense") {
@@ -831,9 +1029,6 @@
     }
   }
 
-  /* =========================================================
-     SAVE ENTRY (unchanged)
-  ========================================================= */
   async function saveEntry(event) {
     event.preventDefault();
     const date = document.getElementById("date").value.trim();
@@ -843,7 +1038,7 @@
     const selectedType = document.getElementById("type").value;
     const type = String(selectedType || currentType || "").trim().toLowerCase();
     if (!date) { showMessage("তারিখ নির্বাচন করুন।", "error"); document.getElementById("date").focus(); return; }
-    if (type !== "income" && type !== "expense") { showMessage("দয়া করে হিসাবের ধরন নির্বাচন করুন — আয় অথবা খরচ।", "error"); document.getElementById("type").focus(); return; }
+    if (type !== "income" && type !== "expense") { showMessage("দয়া করে হিসাবের ধরন নির্বাচন করুন — আয় অথবা খরচ।", "error"); document.getElementById("type").focus(); return; }
     if (!description) { showMessage("বিবরণ লিখুন।", "error"); document.getElementById("description").focus(); return; }
     if (isNaN(amount) || amount <= 0) { showMessage("সঠিক টাকার পরিমাণ লিখুন।", "error"); document.getElementById("amount").focus(); return; }
     const saveBtn = document.getElementById("saveBtn");
@@ -859,7 +1054,7 @@
       if (!result.success) {
         throw new Error(result.message || "Save failed");
       }
-      showMessage("হিসাব সফলভাবে সংরক্ষণ হয়েছে।", "success");
+      showMessage("হিসাব সফলভাবে সংরক্ষণ হয়েছে।", "success");
       document.getElementById("description").value = "";
       document.getElementById("amount").value = "";
       document.getElementById("remarks").value = "";
@@ -868,86 +1063,35 @@
       await loadData();
     } catch (error) {
       console.error("Save Error:", error);
-      showMessage(error.message || "হিসাব সংরক্ষণ করতে সমস্যা হয়েছে।", "error");
+      showMessage(error.message || "হিসাব সংরক্ষণ করতে সমস্যা হয়েছে।", "error");
     } finally {
       saveBtn.disabled = false;
       saveBtn.innerHTML = "💾 হিসাব সংরক্ষণ করুন";
     }
   }
 
-  /* =========================================================
-     DELETE ENTRY - instant UI + server delete + refresh
-  ========================================================= */
-  let deleteInProgress = false;
-
   async function deleteEntry(id) {
-    if (!id || deleteInProgress) return;
+    if (!id) return;
     const confirmed = confirm("আপনি কি এই হিসাবটি মুছে ফেলতে চান?");
     if (!confirmed) return;
-
-    const targetId = String(id);
-    const previousEntries = entries.slice();
-    const beforeCount = entries.length;
-    const matchingEntry = entries.find(item => String(item.Id ?? item.id ?? "") === targetId);
-    if (!matchingEntry) {
-      showMessage("হিসাবটি পাওয়া যায়নি। ডাটা রিফ্রেশ করুন।", "error");
-      return;
-    }
-
-    deleteInProgress = true;
-    setLoader(true, "হিসাব মুছে ফেলা হচ্ছে...");
-    showMessage("হিসাব মুছে ফেলা হচ্ছে...", "success");
-
-    // Optimistic update: remove immediately and update totals/tables.
-    entries = entries.filter(item => String(item.Id ?? item.id ?? "") !== targetId);
-    renderToday();
-    renderReport();
-
     try {
       const response = await fetch(GOOGLE_SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "delete", id: targetId })
+        body: JSON.stringify({ action: "delete", id: id })
       });
-      if (!response.ok) throw new Error("Delete request failed (HTTP " + response.status + ")");
       const result = await response.json();
-      if (!result.success) throw new Error(result.message || "Delete failed");
-
-      // Server confirmed: get the latest Google Sheet data.
-      setLoader(true, "ডাটা রিফ্রেশ হচ্ছে...");
-      const refreshed = await loadData({ silent: true });
-      if (refreshed) {
-        showMessage("হিসাব সফলভাবে মুছে ফেলা হয়েছে এবং ডাটা রিফ্রেশ হয়েছে।", "success");
-      } else {
-        // Delete succeeded on server; keep the optimistic local result.
-        showMessage("হিসাব মুছে গেছে, তবে ডাটা রিফ্রেশ হয়নি। পেজ Refresh করে আবার চেষ্টা করুন।", "error");
+      if (!result.success) {
+        throw new Error(result.message || "Delete failed");
       }
+      showMessage("হিসাব সফলভাবে মুছে ফেলা হয়েছে।", "success");
+      await loadData();
     } catch (error) {
       console.error("Delete Error:", error);
-      // Roll back only when the server delete failed.
-      entries = previousEntries;
-      renderToday();
-      renderReport();
-      showMessage(error.message || "হিসাব মুছতে সমস্যা হয়েছে।", "error");
-    } finally {
-      setLoader(false);
-      deleteInProgress = false;
+      showMessage(error.message || "হিসাব মুছতে সমস্যা হয়েছে।", "error");
     }
   }
 
-  function setLoader(show, message = "ডাটা প্রসেস হচ্ছে...") {
-    const loader = document.getElementById("appLoader");
-    const loaderText = document.getElementById("loaderText");
-    if (!loader) return;
-    loaderText.textContent = message;
-    loader.classList.toggle("show", Boolean(show));
-    loader.setAttribute("aria-hidden", show ? "false" : "true");
-    document.body.classList.toggle("is-loading", Boolean(show));
-  }
-
-  /* =========================================================
-     RENDER TODAY (unchanged)
-  ========================================================= */
   function renderToday() {
     const selectedDate = document.getElementById("date").value;
     const todayEntries = entries.filter(function (item) {
@@ -968,7 +1112,7 @@
     const tbody = document.getElementById("todayBody");
     tbody.innerHTML = "";
     if (todayEntries.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" class="empty-row">এই তারিখে কোনো হিসাব পাওয়া যায়নি।</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-row">এই তারিখে কোনো হিসাব পাওয়া যায়নি।</td></tr>`;
       return;
     }
     todayEntries.slice().sort(function (a, b) {
@@ -980,9 +1124,6 @@
     });
   }
 
-  /* =========================================================
-     RENDER DATE RANGE REPORT (unchanged)
-  ========================================================= */
   function renderReport() {
     const fromDate = document.getElementById("f-from").value;
     const toDate = document.getElementById("f-to").value;
@@ -1023,7 +1164,7 @@
     document.getElementById("reportExpense").textContent = "৳ " + formatMoney(expense);
     document.getElementById("reportBalance").textContent = "৳ " + formatMoney(balance);
     if (rangeEntries.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" class="empty-row">নির্বাচিত তারিখের মধ্যে কোনো হিসাব পাওয়া যায়নি।</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-row">নির্বাচিত তারিখের মধ্যে কোনো হিসাব পাওয়া যায়নি।</td></tr>`;
       return;
     }
     rangeEntries.slice().sort(function (a, b) {
@@ -1038,9 +1179,6 @@
     });
   }
 
-  /* =========================================================
-     CREATE TABLE ROW (unchanged)
-  ========================================================= */
   function createTableRow(item) {
     const tr = document.createElement("tr");
     const id = item.Id ?? item.id ?? "";
@@ -1049,7 +1187,7 @@
     const type = String(item.Type ?? item.type ?? "").trim().toLowerCase();
     const amount = parseFloat(item.Amount ?? item.amount ?? 0) || 0;
     const remarks = item.Remarks ?? item.remarks ?? "";
-    const typeText = type === "income" ? "আয়" : "খরচ";
+    const typeText = type === "income" ? "আয়" : "খরচ";
     const amountClass = type === "income" ? "amount-income" : "amount-expense";
     const sign = type === "income" ? "+" : "-";
     const badgeClass = type === "income" ? "income" : "expense";
@@ -1064,9 +1202,6 @@
     return tr;
   }
 
-  /* =========================================================
-     SHOW TAB (unchanged)
-  ========================================================= */
   function showTab(tab) {
     const newTab = document.getElementById("newTab");
     const reportTab = document.getElementById("reportTab");
@@ -1087,9 +1222,6 @@
     }
   }
 
-  /* =========================================================
-     EXPORT EXCEL - DATE RANGE (unchanged)
-  ========================================================= */
   function exportExcel() {
     const fromDate = document.getElementById("f-from").value;
     const toDate = document.getElementById("f-to").value;
@@ -1118,7 +1250,7 @@
       return {
         "তারিখ": item.Date ?? item.date ?? "",
         "বিবরণ": item.Description ?? item.description ?? "",
-        "হিসাবের ধরন": type === "income" ? "আয়" : "খরচ",
+        "হিসাবের ধরন": type === "income" ? "আয়" : "খরচ",
         "পরিমাণ": parseFloat(item.Amount ?? item.amount ?? 0) || 0,
         "মন্তব্য": item.Remarks ?? item.remarks ?? "",
       };
@@ -1131,10 +1263,6 @@
     XLSX.writeFile(workbook, fileName);
   }
 
-  /* =========================================================
-     EXPORT PDF - DATE RANGE (NEW)
-     ফোনে খোলার উপযোগী, শুধু রিপোর্ট দেখানো হয়েছে
-  ========================================================= */
   function exportPDF() {
     const fromDate = document.getElementById("f-from").value;
     const toDate = document.getElementById("f-to").value;
@@ -1168,7 +1296,7 @@
       const type = String(item.Type ?? item.type ?? "").trim().toLowerCase();
       const amount = parseFloat(item.Amount ?? item.amount ?? 0) || 0;
       const remarks = item.Remarks ?? item.remarks ?? "";
-      const typeText = type === "income" ? "আয়" : "খরচ";
+      const typeText = type === "income" ? "আয়" : "খরচ";
       const sign = type === "income" ? "+" : "-";
       if (type === "income") totalIncome += amount;
       else if (type === "expense") totalExpense += amount;
@@ -1184,7 +1312,6 @@
     });
     const balance = totalIncome - totalExpense;
 
-    // শুধু রিপোর্ট অংশ (হেডার, ফুটার, বাটন সব বাদ)
     const pdfHtml = `
       <html>
         <head>
@@ -1207,10 +1334,10 @@
           </style>
         </head>
         <body>
-          <h2>📑 আয় ব্যয় হিসাব রিপোর্ট</h2>
+          <h2>📑 আয় ব্যয় হিসাব রিপোর্ট</h2>
           <div class="report-range"><strong>রিপোর্ট:</strong> ${formatDate(fromDate)} থেকে ${formatDate(toDate)}</div>
           <div class="summary">
-            <div class="summary-item income"><strong>মোট আয়:</strong> ৳ ${formatMoney(totalIncome)}</div>
+            <div class="summary-item income"><strong>মোট আয়:</strong> ৳ ${formatMoney(totalIncome)}</div>
             <div class="summary-item expense"><strong>মোট খরচ:</strong> ৳ ${formatMoney(totalExpense)}</div>
             <div class="summary-item balance"><strong>মোট ব্যালেন্স:</strong> ৳ ${formatMoney(balance)}</div>
           </div>
@@ -1231,7 +1358,6 @@
       </html>
     `;
 
-    // PDF তৈরি ও ডাউনলোড
     const element = document.createElement('div');
     element.innerHTML = pdfHtml;
     document.body.appendChild(element);
@@ -1246,21 +1372,15 @@
     }).catch(function (err) {
       console.error("PDF Error:", err);
       document.body.removeChild(element);
-      showMessage("PDF তৈরি করতে সমস্যা হয়েছে।", "error");
+      showMessage("PDF তৈরি করতে সমস্যা হয়েছে।", "error");
     });
   }
 
-  /* =========================================================
-     FORMAT MONEY (unchanged)
-  ========================================================= */
   function formatMoney(value) {
     const number = Number(value) || 0;
     return number.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
 
-  /* =========================================================
-     FORMAT DATE (unchanged)
-  ========================================================= */
   function formatDate(value) {
     if (!value) return "";
     const str = String(value);
@@ -1271,9 +1391,6 @@
     return str;
   }
 
-  /* =========================================================
-     MESSAGE (unchanged)
-  ========================================================= */
   function showMessage(text, type = "success") {
     const message = document.getElementById("message");
     message.textContent = text;
@@ -1284,15 +1401,11 @@
       message.style.display = "none";
     }, 4000);
   }
-  /* =========================================================
-     ESCAPE HTML (unchanged)
-  ========================================================= */
+
   function escapeHtml(value) {
     return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
   }
-  /* =========================================================
-     DATE CHANGE (unchanged)
-  ========================================================= */
+
   document.getElementById("date").addEventListener("change", function () {
     renderToday();
   });

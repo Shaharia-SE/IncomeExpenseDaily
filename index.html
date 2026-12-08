@@ -641,6 +641,25 @@
       .header-right { width: 100%; }
       .user-chip, .logout-btn { font-size: 11px; padding: 7px 11px; }
     }
+
+    /* ===== প্রারম্ভিক / সমাপনী ব্যালেন্স ===== */
+    .summary-grid.report-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .summary-card.opening { background: linear-gradient(135deg, #eef2f9, #fafbfe); }
+    .summary-card.opening::before { background: #5b6b8a; }
+    .summary-card.opening .summary-value { color: #2f3e63; }
+    .summary-sub { margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--text-soft); overflow-wrap: anywhere; }
+    .summary-value { overflow-wrap: anywhere; }
+    .summary-value.neg { color: var(--expense) !important; }
+    tbody tr.opening-row:hover { background: #fff8e6; }
+    .opening-row td { background: #fff8e6; color: #7a5a10; font-weight: 700; text-align: left; padding: 14px 13px; }
+    .opening-row td strong { color: #2f3e63; font-size: 14px; }
+    .opening-row td strong.neg { color: var(--expense); }
+    @media (max-width: 1000px) {
+      .summary-grid.report-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 650px) {
+      .summary-grid.report-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -821,7 +840,7 @@
                 <div class="card-title-icon">📑</div>
                 <div>
                   <h2>আয় ব্যয় হিসাব রিপোর্ট</h2>
-                  <p>From Date থেকে To Date পর্যন্ত সম্পূর্ণ হিসাব</p>
+                  <p>From Date থেকে To Date পর্যন্ত সম্পূর্ণ হিসাব (From Date-এর আগের জের সহ)</p>
                 </div>
               </div>
             </div>
@@ -848,7 +867,12 @@
                 <span>থেকে</span>
                 <strong id="reportToText">-</strong>
               </div>
-              <div class="summary-grid">
+              <div class="summary-grid report-grid">
+                <div class="summary-card opening">
+                  <div class="summary-label">প্রারম্ভিক ব্যালেন্স</div>
+                  <div class="summary-value" id="reportOpening">৳ 0</div>
+                  <div class="summary-sub" id="reportOpeningNote">From Date-এর আগের জের</div>
+                </div>
                 <div class="summary-card income">
                   <div class="summary-label">মোট আয়</div>
                   <div class="summary-value" id="reportIncome">৳ 0</div>
@@ -858,8 +882,9 @@
                   <div class="summary-value" id="reportExpense">৳ 0</div>
                 </div>
                 <div class="summary-card balance">
-                  <div class="summary-label">মোট ব্যালেন্স</div>
+                  <div class="summary-label">সমাপনী ব্যালেন্স</div>
                   <div class="summary-value" id="reportBalance">৳ 0</div>
+                  <div class="summary-sub">প্রারম্ভিক + আয় − খরচ</div>
                 </div>
               </div>
             </div>
@@ -1124,6 +1149,63 @@
     });
   }
 
+  /* =========================================================
+     প্রারম্ভিক ব্যালেন্স (From Date-এর আগের সব আয় − সব খরচ)
+  ========================================================= */
+  function entryDate(item) { return String(item.Date ?? item.date ?? "").substring(0, 10); }
+  function entryType(item) { return String(item.Type ?? item.type ?? "").trim().toLowerCase(); }
+  function entryAmount(item) { return parseFloat(item.Amount ?? item.amount ?? 0) || 0; }
+  function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+  function calcTotals(list) {
+    let income = 0;
+    let expense = 0;
+    list.forEach(function (item) {
+      const type = entryType(item);
+      if (type === "income") income += entryAmount(item);
+      else if (type === "expense") expense += entryAmount(item);
+    });
+    return { income: round2(income), expense: round2(expense) };
+  }
+
+  const NO_OPENING = { income: 0, expense: 0, balance: 0, count: 0 };
+
+  function getOpening(fromDate) {
+    const before = entries.filter(function (item) {
+      const d = entryDate(item);
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < fromDate;   // তারিখ ছাড়া এন্ট্রি ধরা হয় না
+    });
+    const t = calcTotals(before);
+    return { income: t.income, expense: t.expense, balance: round2(t.income - t.expense), count: before.length };
+  }
+
+  function signedMoney(value) {
+    const v = Number(value) || 0;
+    return (v < 0 ? "-" : "") + "৳ " + formatMoney(Math.abs(v));
+  }
+
+  function setReportSummary(opening, income, expense) {
+    const closing = round2(opening.balance + income - expense);
+    const openEl = document.getElementById("reportOpening");
+    const balEl = document.getElementById("reportBalance");
+    openEl.textContent = signedMoney(opening.balance);
+    openEl.classList.toggle("neg", opening.balance < 0);
+    document.getElementById("reportIncome").textContent = "৳ " + formatMoney(income);
+    document.getElementById("reportExpense").textContent = "৳ " + formatMoney(expense);
+    balEl.textContent = signedMoney(closing);
+    balEl.classList.toggle("neg", closing < 0);
+    document.getElementById("reportOpeningNote").textContent = opening.count
+      ? "আগের আয় ৳ " + formatMoney(opening.income) + " − খরচ ৳ " + formatMoney(opening.expense)
+      : "From Date-এর আগে কোনো হিসাব নেই";
+  }
+
+  function createOpeningRow(fromDate, opening) {
+    const tr = document.createElement("tr");
+    tr.className = "opening-row";
+    tr.innerHTML = `<td colspan="6">প্রারম্ভিক ব্যালেন্স (${escapeHtml(formatDate(fromDate))}-এর আগের জের): <strong class="${opening.balance < 0 ? "neg" : ""}">${signedMoney(opening.balance)}</strong></td>`;
+    return tr;
+  }
+
   function renderReport() {
     const fromDate = document.getElementById("f-from").value;
     const toDate = document.getElementById("f-to").value;
@@ -1134,49 +1216,38 @@
     const tbody = document.getElementById("reportBody");
     tbody.innerHTML = "";
     if (!fromDate || !toDate) {
-      document.getElementById("reportIncome").textContent = "৳ 0";
-      document.getElementById("reportExpense").textContent = "৳ 0";
-      document.getElementById("reportBalance").textContent = "৳ 0";
+      setReportSummary(NO_OPENING, 0, 0);
       tbody.innerHTML = `<tr><td colspan="6" class="empty-row">From Date এবং To Date নির্বাচন করুন।</td></tr>`;
       return;
     }
     if (fromDate > toDate) {
-      document.getElementById("reportIncome").textContent = "৳ 0";
-      document.getElementById("reportExpense").textContent = "৳ 0";
-      document.getElementById("reportBalance").textContent = "৳ 0";
+      setReportSummary(NO_OPENING, 0, 0);
       tbody.innerHTML = `<tr><td colspan="6" class="empty-row">From Date অবশ্যই To Date-এর সমান অথবা আগের তারিখ হতে হবে।</td></tr>`;
       return;
     }
     const rangeEntries = entries.filter(function (item) {
-      const date = String(item.Date ?? item.date ?? "").substring(0, 10);
+      const date = entryDate(item);
       return date >= fromDate && date <= toDate;
     });
-    let income = 0;
-    let expense = 0;
-    rangeEntries.forEach(function (item) {
-      const amount = parseFloat(item.Amount ?? item.amount ?? 0) || 0;
-      const type = String(item.Type ?? item.type ?? "").trim().toLowerCase();
-      if (type === "income") income += amount;
-      else if (type === "expense") expense += amount;
-    });
-    const balance = income - expense;
-    document.getElementById("reportIncome").textContent = "৳ " + formatMoney(income);
-    document.getElementById("reportExpense").textContent = "৳ " + formatMoney(expense);
-    document.getElementById("reportBalance").textContent = "৳ " + formatMoney(balance);
+    const totals = calcTotals(rangeEntries);
+    const opening = getOpening(fromDate);
+    setReportSummary(opening, totals.income, totals.expense);
     if (rangeEntries.length === 0) {
       tbody.innerHTML = `<tr><td colspan="6" class="empty-row">নির্বাচিত তারিখের মধ্যে কোনো হিসাব পাওয়া যায়নি।</td></tr>`;
-      return;
+    } else {
+      rangeEntries.slice().sort(function (a, b) {
+        const dateA = String(a.Date ?? a.date ?? "");
+        const dateB = String(b.Date ?? b.date ?? "");
+        if (dateA !== dateB) return dateB.localeCompare(dateA);
+        const idA = Number(a.Id ?? a.id ?? 0);
+        const idB = Number(b.Id ?? b.id ?? 0);
+        return idB - idA;
+      }).forEach(function (item) {
+        tbody.appendChild(createTableRow(item));
+      });
     }
-    rangeEntries.slice().sort(function (a, b) {
-      const dateA = String(a.Date ?? a.date ?? "");
-      const dateB = String(b.Date ?? b.date ?? "");
-      if (dateA !== dateB) return dateB.localeCompare(dateA);
-      const idA = Number(a.Id ?? a.id ?? 0);
-      const idB = Number(b.Id ?? b.id ?? 0);
-      return idB - idA;
-    }).forEach(function (item) {
-      tbody.appendChild(createTableRow(item));
-    });
+    // নতুন থেকে পুরাতন সাজানো, তাই সবচেয়ে পুরাতন (জের) সবার নিচে
+    tbody.appendChild(createOpeningRow(fromDate, opening));
   }
 
   function createTableRow(item) {
@@ -1255,8 +1326,27 @@
         "মন্তব্য": item.Remarks ?? item.remarks ?? "",
       };
     });
+    // প্রথম সারিতে প্রারম্ভিক ব্যালেন্স (জের)
+    const opening = getOpening(fromDate);
+    data.unshift({
+      "তারিখ": "",
+      "বিবরণ": "প্রারম্ভিক ব্যালেন্স (" + formatDate(fromDate) + "-এর আগের জের)",
+      "হিসাবের ধরন": "জের",
+      "পরিমাণ": opening.balance,
+      "মন্তব্য": ""
+    });
     const worksheet = XLSX.utils.json_to_sheet(data);
-    worksheet["!cols"] = [{ wch: 14 }, { wch: 32 }, { wch: 18 }, { wch: 16 }, { wch: 35 }, { wch: 12 }];
+    // শেষে মোট হিসাব: প্রারম্ভিক + আয় − খরচ = সমাপনী
+    const totals = calcTotals(rangeEntries);
+    const closing = round2(opening.balance + totals.income - totals.expense);
+    XLSX.utils.sheet_add_aoa(worksheet, [
+      ["", "", "", ""],
+      ["", "প্রারম্ভিক ব্যালেন্স", "", opening.balance],
+      ["", "মোট আয়", "", totals.income],
+      ["", "মোট খরচ", "", totals.expense],
+      ["", "সমাপনী ব্যালেন্স", "", closing]
+    ], { origin: -1 });
+    worksheet["!cols"] = [{ wch: 14 }, { wch: 40 }, { wch: 18 }, { wch: 16 }, { wch: 35 }, { wch: 12 }];
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "হিসাব");
     const fileName = `Daily_Hisab_${fromDate}_to_${toDate}.xlsx`;
@@ -1283,7 +1373,16 @@
       return;
     }
 
-    let tableRows = '';
+    const opening = getOpening(fromDate);
+    let tableRows = `
+        <tr class="opening-tr">
+          <td></td>
+          <td>প্রারম্ভিক ব্যালেন্স (${formatDate(fromDate)}-এর আগের জের)</td>
+          <td>জের</td>
+          <td style="text-align:right;" class="${opening.balance < 0 ? "neg" : ""}">${signedMoney(opening.balance)}</td>
+          <td></td>
+        </tr>
+      `;
     let totalIncome = 0;
     let totalExpense = 0;
     rangeEntries.slice().sort(function (a, b) {
@@ -1311,6 +1410,7 @@
       `;
     });
     const balance = totalIncome - totalExpense;
+    const closing = round2(opening.balance + balance);
 
     const pdfHtml = `
       <html>
@@ -1326,6 +1426,9 @@
             .summary-item.income { border-left-color: #157347; }
             .summary-item.expense { border-left-color: #b42318; }
             .summary-item.balance { border-left-color: #b68a1d; }
+            .summary-item.opening { border-left-color: #5b6b8a; }
+            tr.opening-tr td { background: #fff8e6 !important; color: #7a5a10; font-weight: 700; }
+            .neg { color: #b42318 !important; }
             table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
             th { background: #173f35; color: #fff; padding: 10px 8px; text-align: left; }
             td { padding: 8px; border-bottom: 1px solid #dfe7e3; }
@@ -1337,9 +1440,10 @@
           <h2>📑 আয় ব্যয় হিসাব রিপোর্ট</h2>
           <div class="report-range"><strong>রিপোর্ট:</strong> ${formatDate(fromDate)} থেকে ${formatDate(toDate)}</div>
           <div class="summary">
+            <div class="summary-item opening"><strong>প্রারম্ভিক ব্যালেন্স:</strong> <span class="${opening.balance < 0 ? "neg" : ""}">${signedMoney(opening.balance)}</span></div>
             <div class="summary-item income"><strong>মোট আয়:</strong> ৳ ${formatMoney(totalIncome)}</div>
             <div class="summary-item expense"><strong>মোট খরচ:</strong> ৳ ${formatMoney(totalExpense)}</div>
-            <div class="summary-item balance"><strong>মোট ব্যালেন্স:</strong> ৳ ${formatMoney(balance)}</div>
+            <div class="summary-item balance"><strong>সমাপনী ব্যালেন্স:</strong> <span class="${closing < 0 ? "neg" : ""}">${signedMoney(closing)}</span></div>
           </div>
           <table>
             <thead>
